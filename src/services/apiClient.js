@@ -167,5 +167,96 @@ export async function syncMutation(table, action, payload) {
     } catch (err) {
       console.warn(`[Supabase sync:${table}]`, err.message);
     }
+    return;
+  }
+
+  if (!USE_DEMO_DATA) {
+    try {
+      const id = payload?.id;
+      const expressMap = {
+        citizens_sos: {
+          insert: { method: 'POST', path: '/sos', body: {
+            id: payload.id,
+            citizenName: payload.citizen_name,
+            phone: payload.phone,
+            location: payload.location,
+            lat: payload.lat,
+            lng: payload.lng,
+            peopleCount: payload.people_count,
+            urgency: payload.urgency,
+            need: payload.need,
+            status: payload.status,
+            trackingStatus: payload.tracking_status,
+            locationSource: payload.location_source,
+            isSharingLocation: payload.is_sharing_location,
+            timestamp: payload.timestamp_label,
+          } },
+          update: { method: 'PATCH', path: `/sos/${id}/status`, body: {
+            trackingStatus: payload.tracking_status,
+            status: payload.status,
+            assignedVolunteer: payload.assigned_volunteer,
+            assignedVolunteerId: payload.assigned_volunteer_id,
+          } },
+        },
+        rescuers: {
+          insert: { method: 'POST', path: '/rescuers', body: payload },
+          update: { method: 'PATCH', path: `/rescuers/${id}/status`, body: {
+            status: payload.status,
+            assignedCitizenId: payload.assigned_citizen_id,
+          } },
+        },
+        shelters: {
+          update: { method: 'PATCH', path: `/shelters/${id}`, body: {
+            occupancy: payload.occupancy,
+            foodStock: payload.food_stock,
+            waterStock: payload.water_stock,
+            medicalStock: payload.medical_stock,
+            status: payload.status,
+          } },
+        },
+        hazard_reports: {
+          insert: { method: 'POST', path: '/hazards', body: {
+            id: payload.id,
+            title: payload.title,
+            category: payload.category,
+            severity: payload.severity,
+            status: payload.status,
+            locationName: payload.location_name,
+            lat: payload.lat,
+            lng: payload.lng,
+            reportedBy: payload.reported_by,
+            reportedAt: payload.reported_at_label,
+            description: payload.description,
+          } },
+          update: { method: 'PATCH', path: `/hazards/${id}/verify`, body: { status: payload.status } },
+        },
+        missing_persons: {
+          insert: { method: 'POST', path: '/missing', body: {
+            id: payload.id,
+            name: payload.name,
+            mobile: payload.mobile,
+            lastLocation: payload.last_location,
+            lat: payload.lat,
+            lng: payload.lng,
+            details: payload.details,
+            status: payload.status,
+            reportedAt: payload.reported_at_label,
+            nearestShelterName: payload.nearest_shelter_name,
+            nearestShelterDistanceKm: payload.nearest_shelter_distance_km,
+          } },
+          update: { method: 'PATCH', path: `/missing/${id}/status`, body: { status: payload.status } },
+        },
+      };
+
+      const route = expressMap[table]?.[action];
+      if (route) {
+        await apiRequest(route.path, {
+          method: route.method,
+          body: JSON.stringify(route.body),
+        });
+      }
+    } catch (err) {
+      console.warn(`[Express sync:${table}]`, err.message);
+    }
   }
 }
