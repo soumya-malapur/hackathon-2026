@@ -12,8 +12,8 @@ export const realtimeConfig = {
   channels: {
     sosLocations: 'realtime:public:citizens_sos',
     rescuerLocations: 'realtime:public:rescuers',
-    shelters: 'realtime:public:shelters',
-    hazards: 'realtime:public:hazard_reports',
+    shelters: 'realtime:public:bb_shelters',
+    hazards: 'realtime:public:bb_hazard_reports',
     missingReports: 'realtime:public:missing_persons',
     alerts: 'realtime:public:disaster_alerts',
   },
@@ -41,10 +41,10 @@ export function subscribeToLiveTracking({
     .on('postgres_changes', { event: '*', schema: 'public', table: 'rescuers' }, (payload) => {
       onRescuerChange?.(payload);
     })
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'shelters' }, (payload) => {
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'bb_shelters' }, (payload) => {
       onShelterChange?.(payload);
     })
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'hazard_reports' }, (payload) => {
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'bb_hazard_reports' }, (payload) => {
       onHazardChange?.(payload);
     })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'missing_persons' }, (payload) => {

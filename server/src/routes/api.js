@@ -116,8 +116,8 @@ router.get('/bootstrap', async (_req, res, next) => {
     const [sosRes, rescuerRes, shelterRes, hazardRes, missingRes, alertRes] = await Promise.all([
       query('SELECT * FROM public.citizens_sos ORDER BY created_at DESC'),
       query('SELECT * FROM public.rescuers ORDER BY id ASC'),
-      query('SELECT * FROM public.shelters ORDER BY id ASC'),
-      query('SELECT * FROM public.hazard_reports ORDER BY created_at DESC'),
+      query('SELECT * FROM public.bb_shelters ORDER BY id ASC'),
+      query('SELECT * FROM public.bb_hazard_reports ORDER BY created_at DESC'),
       query('SELECT * FROM public.missing_persons ORDER BY created_at DESC'),
       query('SELECT * FROM public.disaster_alerts ORDER BY created_at DESC'),
     ]);
@@ -310,7 +310,7 @@ router.patch('/rescuers/:id/status', async (req, res, next) => {
 // Shelters endpoints
 router.get('/shelters', async (_req, res, next) => {
   try {
-    const { rows } = await query('SELECT * FROM public.shelters ORDER BY id ASC');
+    const { rows } = await query('SELECT * FROM public.bb_shelters ORDER BY id ASC');
     res.json(rows.map(mapShelter));
   } catch (err) {
     next(err);
@@ -321,7 +321,7 @@ router.patch('/shelters/:id', async (req, res, next) => {
   try {
     const { occupancy, foodStock, waterStock, medicalStock, status } = req.body;
     const { rows } = await query(
-      `UPDATE public.shelters
+      `UPDATE public.bb_shelters
        SET occupancy = COALESCE($2, occupancy),
            food_stock = COALESCE($3, food_stock),
            water_stock = COALESCE($4, water_stock),
@@ -341,7 +341,7 @@ router.patch('/shelters/:id', async (req, res, next) => {
 // Hazards endpoints
 router.get('/hazards', async (_req, res, next) => {
   try {
-    const { rows } = await query('SELECT * FROM public.hazard_reports ORDER BY created_at DESC');
+    const { rows } = await query('SELECT * FROM public.bb_hazard_reports ORDER BY created_at DESC');
     res.json(rows.map(mapHazard));
   } catch (err) {
     next(err);
@@ -354,7 +354,7 @@ router.post('/hazards', async (req, res, next) => {
     const id = b.id || `HZ-${Math.floor(10 + Math.random() * 89)}`;
     const now = b.reportedAt || nowIstLabel();
     const { rows } = await query(
-      `INSERT INTO public.hazard_reports
+      `INSERT INTO public.bb_hazard_reports
        (id, title, category, severity, status, location_name, lat, lng, reported_by, reported_at_label, description)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)
        RETURNING *`,
@@ -382,7 +382,7 @@ router.patch('/hazards/:id/verify', async (req, res, next) => {
   try {
     const { status } = req.body;
     const { rows } = await query(
-      `UPDATE public.hazard_reports SET status = $2 WHERE id = $1 RETURNING *`,
+      `UPDATE public.bb_hazard_reports SET status = $2 WHERE id = $1 RETURNING *`,
       [req.params.id, status]
     );
     if (!rows.length) return res.status(404).json({ error: 'Hazard not found' });

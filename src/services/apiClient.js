@@ -132,8 +132,8 @@ export async function fetchInitialBackendData() {
     const [sosRes, rescuerRes, shelterRes, hazardRes, missingRes, alertRes] = await Promise.all([
       supabase.from('citizens_sos').select('*').order('created_at', { ascending: false }),
       supabase.from('rescuers').select('*').order('id', { ascending: true }),
-      supabase.from('shelters').select('*').order('id', { ascending: true }),
-      supabase.from('hazard_reports').select('*').order('created_at', { ascending: false }),
+      supabase.from('bb_shelters').select('*').order('id', { ascending: true }),
+      supabase.from('bb_hazard_reports').select('*').order('created_at', { ascending: false }),
       supabase.from('missing_persons').select('*').order('created_at', { ascending: false }),
       supabase.from('disaster_alerts').select('*').order('created_at', { ascending: false }),
     ]);
@@ -205,7 +205,7 @@ export async function syncMutation(table, action, payload) {
             assignedCitizenId: payload.assigned_citizen_id,
           } },
         },
-        shelters: {
+        bb_shelters: {
           update: { method: 'PATCH', path: `/shelters/${id}`, body: {
             occupancy: payload.occupancy,
             foodStock: payload.food_stock,
@@ -214,7 +214,7 @@ export async function syncMutation(table, action, payload) {
             status: payload.status,
           } },
         },
-        hazard_reports: {
+        bb_hazard_reports: {
           insert: { method: 'POST', path: '/hazards', body: {
             id: payload.id,
             title: payload.title,

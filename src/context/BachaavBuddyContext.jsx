@@ -595,7 +595,7 @@ export function BachaavBuddyProvider({ children }) {
         return next;
       })
     );
-    if (syncedPayload) syncMutation('shelters', 'update', syncedPayload);
+    if (syncedPayload) syncMutation('bb_shelters', 'update', syncedPayload);
   };
 
   const submitCitizenHazard = (hazardData) => {
@@ -606,7 +606,7 @@ export function BachaavBuddyProvider({ children }) {
       ...hazardData,
     };
     setHazards((prev) => [newHazard, ...prev]);
-    syncMutation('hazard_reports', 'insert', {
+    syncMutation('bb_hazard_reports', 'insert', {
       id: newHazard.id,
       title: newHazard.title,
       category: newHazard.category,
@@ -626,7 +626,7 @@ export function BachaavBuddyProvider({ children }) {
     setHazards((prev) =>
       prev.map((h) => (h.id === hazardId ? { ...h, status: decision } : h))
     );
-    syncMutation('hazard_reports', 'update', { id: hazardId, status: decision });
+    syncMutation('bb_hazard_reports', 'update', { id: hazardId, status: decision });
   };
 
   const publishAlert = (alertData) => {
